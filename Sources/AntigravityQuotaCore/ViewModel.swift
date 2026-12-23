@@ -88,6 +88,7 @@ public struct ViewModel: Equatable, Sendable {
         public enum AlertTone: Sendable { case info, warn, danger }
         public var tone: AlertTone
         public var text: String
+        public init(tone: AlertTone, text: String) { self.tone = tone; self.text = text }
     }
 
     public var status: SyncStatus

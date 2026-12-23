@@ -1,0 +1,71 @@
+name: AntigravityQuota
+options:
+  bundleIdPrefix: io.github.kevismakingthings
+  deploymentTarget: { macOS: "14.0" }
+  createIntermediateGroups: true
+packages:
+  AntigravityQuotaKit: { path: . }
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    CODE_SIGN_STYLE: Automatic
+    ENABLE_HARDENED_RUNTIME: YES
+    GENERATE_INFOPLIST_FILE: NO
+targets:
+  AntigravityQuota:
+    type: application
+    platform: macOS
+    sources:
+      - path: App
+        excludes: ["Info.plist", "*.entitlements"]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.kevismakingthings.antigravity-quota
+        INFOPLIST_FILE: App/Info.plist
+        CODE_SIGN_ENTITLEMENTS: App/AntigravityQuota.entitlements
+    dependencies:
+      - package: AntigravityQuotaKit
+        product: AntigravityQuotaCore
+      - package: AntigravityQuotaKit
+        product: AntigravityQuotaUI
+      - target: AntigravityQuotaWidget
+      - target: antigravity-quota-helper
+        embed: true
+        codeSign: true
+        copy: { destination: wrapper, subpath: Contents/Helpers }
+  AntigravityQuotaWidget:
+    type: app-extension
+    platform: macOS
+    sources:
+      - path: WidgetExtension
+        excludes: ["Info.plist", "*.entitlements"]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.kevismakingthings.antigravity-quota.widget
+        INFOPLIST_FILE: WidgetExtension/Info.plist
+        CODE_SIGN_ENTITLEMENTS: WidgetExtension/AntigravityQuotaWidget.entitlements
+    dependencies:
+      - package: AntigravityQuotaKit
+        product: AntigravityQuotaCore
+      - package: AntigravityQuotaKit
+        product: AntigravityQuotaUI
+      - sdk: WidgetKit.framework
+      - sdk: AppIntents.framework
+  antigravity-quota-helper:
+    type: tool
+    platform: macOS
+    sources: [Sources/AntigravityQuotaHelper]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.kevismakingthings.antigravity-quota.helper
+        SKIP_INSTALL: YES
+    dependencies:
+      - package: AntigravityQuotaKit
+        product: AntigravityQuotaCore
+schemes:
+  AntigravityQuota:
+    build: { targets: { AntigravityQuota: all } }
+    run: { config: Debug }
+    archive: { config: Release }

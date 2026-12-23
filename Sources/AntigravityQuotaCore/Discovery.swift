@@ -10,7 +10,7 @@ public struct ConversationInfo: Equatable, Sendable {
     public init(title: String, workspace: String, parentID: String?) { self.title = title; self.workspace = workspace; self.parentID = parentID }
 
     /// Titles and parent links from each environment's `conversation_summaries.db`, opened read-only.
-    public static func recent(geminiRoot: URL, since: Date) -> [String: ConversationInfo] {
+    public static func recent(geminiRoot: URL) -> [String: ConversationInfo] {
         var out: [String: ConversationInfo] = [:]
         #if canImport(SQLite3)
         for env in (try? FileManager.default.contentsOfDirectory(at: geminiRoot, includingPropertiesForKeys: nil)) ?? [] {

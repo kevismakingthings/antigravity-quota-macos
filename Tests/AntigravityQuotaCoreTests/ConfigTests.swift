@@ -53,3 +53,28 @@ import Testing
         }
     }
 }
+
+@Suite struct AgyLocatorTests {
+    @Test func findsBinaryInstalledByTheDesktopApp() throws {
+        try withTempDir { home in
+            #expect(AgyLocator.find(home: home, environment: [:], systemPaths: []) == nil)
+            let bin = home.appendingPathComponent(".gemini/bin/agy")
+            try write("#!/bin/sh\n", to: bin)
+            #expect(AgyLocator.find(home: home, environment: [:], systemPaths: []) == nil, "not executable yet")
+            try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: bin.path)
+            #expect(AgyLocator.find(home: home, environment: [:], systemPaths: [])?.path == bin.path)
+        }
+    }
+
+    @Test func explicitOverrideWins() throws {
+        try withTempDir { home in
+            for name in [".gemini/bin/agy", "custom/agy"] {
+                let bin = home.appendingPathComponent(name)
+                try write("#!/bin/sh\n", to: bin)
+                try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: bin.path)
+            }
+            let custom = home.appendingPathComponent("custom/agy").path
+            #expect(AgyLocator.find(home: home, environment: ["AGY_BIN": custom], systemPaths: [])?.path == custom)
+        }
+    }
+}
